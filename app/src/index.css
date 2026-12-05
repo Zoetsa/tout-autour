@@ -1,0 +1,72 @@
+/* VOICE everyday learning with street energy: quick, bold, a little cheeky
+   IDEA your own Montréal line: every French word is a station, collected on the street, studied at the café, reviewed between two metro stops
+   PICTURE the user's street photo stickered with French labels; on home and review, a metro line whose stations are your words
+   COLOUR cream ground, charcoal fields like a metro platform, cobalt leads, butter and tomato as stickers, sage for "known"
+   TYPE Archivo expanded black for signage-like headings + Archivo for text
+   LAYOUT phone: app bar, content, charcoal tab bar with a butter capture button; desktop: charcoal side rail + content */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --paper: 248 243 232;
+  --card: 255 255 255;
+  --ink: 37 37 37;
+  --muted: 105 100 92;
+  --line: 37 37 37;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --paper: 22 22 22;
+    --card: 37 37 37;
+    --ink: 245 239 226;
+    --muted: 190 182 168;
+    --line: 245 239 226;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: 22 22 22;
+  --card: 37 37 37;
+  --ink: 245 239 226;
+  --muted: 190 182 168;
+  --line: 245 239 226;
+}
+
+* { min-width: 0; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background-color: rgb(var(--paper));
+  color: rgb(var(--ink));
+  font-family: 'Archivo', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+/* subtle paper grain */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+  background-image: radial-gradient(rgb(var(--ink) / 0.035) 1px, transparent 1px);
+  background-size: 4px 4px;
+}
+#root { position: relative; z-index: 1; }
+img { max-width: 100%; display: block; }
+.display { font-family: 'Archivo', 'Arial Black', sans-serif; font-stretch: 125%; font-weight: 850; letter-spacing: -0.03em; line-height: .95; text-wrap: balance; }
+.cond { font-family: 'Archivo', sans-serif; font-stretch: 70%; font-weight: 700; }
+.sticker { display: inline-block; border-radius: 10px; padding: .1em .45em; font-weight: 800; font-stretch: 110%; box-shadow: 0 2px 0 rgb(0 0 0 / .25); }
+.track-line { background-image: linear-gradient(90deg, currentColor 50%, transparent 50%); background-size: 10px 3px; background-repeat: repeat-x; }
+.hairline { border-color: rgb(var(--ink) / 0.12); }
+.no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
+:focus-visible { outline: 3px solid #2547C7; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,118 @@
+import { createContext, useContext, useState, type ReactNode } from 'react'
+
+export type Lang = 'en' | 'fr'
+const KEY = 'tout-autour-lang'
+
+const dict = {
+  en: {
+    home: 'Home', explore: 'Explore', notebook: 'Notebook', capture: 'Capture',
+    hello: 'Bonjour !', helloSub: 'What will you find on the street today?',
+    slogan: 'Le français est partout !', tagline: 'A little French in every corner.',
+    captureTitle: 'Point, shoot, learn.', captureBody: 'Photograph a street around McGill. We name what we see, in French.',
+    cta: "C'est parti !", upload: 'Upload a photo', or: 'or',
+    samplesTitle: 'Try a street', samplesSub: 'Real photos from downtown',
+    collection: 'Your collection', words: 'words', seeAll: 'See all',
+    recentEmpty: 'Saved words will appear here.',
+    canSee: 'What I can see', canSeeSub: 'objects the model learned around campus',
+    privacy: 'Photos stay on your device. Detection runs in your browser.',
+    exploreTitle: "What's around you?", exploreBody: 'Take a photo of a downtown street, or drop one here. Signs, BIXI bikes, orange cones and shop signs work best.',
+    drop: 'Drag a photo here', dropping: 'Drop it!', takePhoto: 'Take a photo', chooseFile: 'Choose a file', orSample: 'Or start from a sample',
+    sample: 'Sample photo', yours: 'Your photo', looking: 'Looking around…', oops: 'Oops',
+    found: (n: number) => `${n} word${n > 1 ? 's' : ''} found`, nothing: 'Nothing spotted this time',
+    retake: 'Retake', replace: 'Replace', analysed: (ms: number) => `Analysed on-device in ${ms} ms · dashed = not sure`,
+    imgErrT: "This image won't open", imgErrB: "It may not be an image, or a format this browser can't read (some HEIC files). Try a JPEG or PNG.", another: 'Choose another photo',
+    modelErrT: "The model isn't responding", modelErrB: "The detection model couldn't load in this browser. Check your connection and try again.", retry: 'Try again',
+    noneT: 'No words this time, keep exploring', noneB: 'The model knows 11 street objects so far. Get closer to a BIXI bike, a shop sign, an orange cone or a fire hydrant.', newPhoto: 'New photo',
+    tapNumber: 'Tap a number on the photo to see the other words.', unsure: 'Uncertain detection: check it on the photo',
+    inPhoto: (n: number) => `${n} in this photo`, fem: 'feminine', masc: 'masculine', sure: (p: number) => `${p}% sure`,
+    word: 'Word', phrase: 'Phrase', save: 'Save', saved: 'Saved', savedToast: 'Added to your notebook', noVoice: 'No French voice on this device.',
+    onParleSub: (w: string) => `A short scene around “${w}”.`, english: 'English', handWritten: 'Dialogue written by hand; the model only detects the object.',
+    notebookKicker: 'Your words from the street', neighbourhood: 'Neighbourhood collection',
+    emptyT: 'Your notebook is empty', emptyB: 'Photograph something on the street, then tap Save to keep the word, its phrase and a piece of your photo.', firstWord: 'Find my first word',
+    search: 'Search a word…', noMatch: (q: string) => `No word matches “${q}”.`, learned: (d: string) => `Learned ${d}`, seen: (n: number) => `seen ${n}×`,
+    cloud: 'Saved to your account, private to you.', local: 'Saved on this device.', copy: 'Copy as CSV', copied: 'Copied',
+    themes: { all: 'All', move: 'Getting around', works: 'Roadwork', street: 'Sidewalk' },
+    loading: ['On regarde autour de nous…', 'Un petit instant !', 'On découvre de nouveaux mots…'],
+    loadingEn: ['looking around', 'one moment', 'finding new words'],
+    review: 'Review',
+    momentsTitle: 'Three places to learn',
+    street: 'On the street', streetDo: 'Snap what you see', streetTime: '10 sec',
+    cafe: 'At the café', cafeDo: 'Read your words and dialogues', cafeTime: '10 min',
+    metro: 'On the metro', metroDo: 'Quick review between stops', metroTime: '2 min',
+    lineTitle: 'Your line', lineSub: (n: number, total: number) => `${n} of ${total} stations collected`,
+    nextStation: 'Next station', terminus: 'Terminus',
+    reviewTitle: 'Quick review', reviewSub: 'Between two stops. Look at the picture, say the word out loud, then flip.',
+    whatIsIt: 'What is it in French?', flip: 'Show the word', again: 'Again', know: 'I know it',
+    preview: 'Not collected yet, preview', listenFirst: 'Play the word on flip',
+    doneTitle: 'Terminus !', doneBody: (k: number, a: number) => `${k} known, ${a} to see again. The ones you missed come first next time.`,
+    restart: 'Ride again', fromNotebook: (n: number) => `${n} from your notebook`, fewSaved: 'Save words from your photos to build your own deck. Until then, here is the full line.',
+    startReview: 'Start review',
+    recentTitle: 'From your walks', recentSub: 'The words you snapped most recently', recentNone: 'Snap something on your way. The words you save show up here, ready to review on the metro.',
+    modelKnows: 'For now the model recognises these 11 street objects:',
+    reviewEmptyT: 'Nothing to review yet', reviewEmptyB: 'Take a photo on the street and save a word or two. They will be waiting here for your next ride.',
+    savedCount: (n: number) => `${n} word${n > 1 ? 's' : ''} saved`,
+    language: 'Language',
+  },
+  fr: {
+    home: 'Accueil', explore: 'Explorer', notebook: 'Carnet', capture: 'Photo',
+    hello: 'Bonjour !', helloSub: "Qu'allez-vous découvrir dans la rue aujourd'hui ?",
+    slogan: 'Le français est partout !', tagline: 'Un peu de français à chaque coin de rue.',
+    captureTitle: 'Visez, photographiez, apprenez.', captureBody: 'Photographiez une rue autour de McGill. On nomme ce qu’on voit, en français.',
+    cta: "C'est parti !", upload: 'Importer une photo', or: 'ou',
+    samplesTitle: 'Essayez une rue', samplesSub: 'De vraies photos du centre-ville',
+    collection: 'Votre collection', words: 'mots', seeAll: 'Tout voir',
+    recentEmpty: 'Vos mots enregistrés apparaîtront ici.',
+    canSee: 'Ce que je reconnais', canSeeSub: 'objets appris autour du campus',
+    privacy: 'Vos photos restent sur votre appareil. La détection se fait dans le navigateur.',
+    exploreTitle: "Qu'est-ce qu'il y a autour ?", exploreBody: 'Prenez une photo d’une rue du centre-ville, ou déposez-en une ici. Panneaux, vélos BIXI, cônes et enseignes marchent le mieux.',
+    drop: 'Glissez une photo ici', dropping: 'Lâchez la photo !', takePhoto: 'Prendre une photo', chooseFile: 'Choisir un fichier', orSample: 'Ou partez d’un exemple',
+    sample: "Photo d'exemple", yours: 'Votre photo', looking: 'On regarde…', oops: 'Oups',
+    found: (n: number) => `${n} mot${n > 1 ? 's' : ''} trouvé${n > 1 ? 's' : ''}`, nothing: 'Rien de reconnu cette fois',
+    retake: 'Reprendre', replace: 'Remplacer', analysed: (ms: number) => `Analysé sur l’appareil en ${ms} ms · pointillés = incertain`,
+    imgErrT: "Cette image ne s'ouvre pas", imgErrB: 'Ce n’est peut-être pas une image, ou un format illisible ici (certains HEIC). Essayez un JPEG ou un PNG.', another: 'Choisir une autre photo',
+    modelErrT: 'Le modèle ne répond pas', modelErrB: 'Impossible de charger le modèle de détection dans ce navigateur. Vérifiez la connexion et réessayez.', retry: 'Réessayer',
+    noneT: 'Pas de mot cette fois, on continue', noneB: 'Le modèle connaît 11 objets de la rue. Rapprochez-vous d’un vélo BIXI, d’une enseigne, d’un cône orange ou d’une borne-fontaine.', newPhoto: 'Nouvelle photo',
+    tapNumber: 'Touchez un numéro sur la photo pour voir les autres mots.', unsure: 'Détection incertaine : vérifiez sur la photo',
+    inPhoto: (n: number) => `${n} sur la photo`, fem: 'féminin', masc: 'masculin', sure: (p: number) => `${p} % sûr`,
+    word: 'Le mot', phrase: 'La phrase', save: 'Garder', saved: 'Gardé', savedToast: 'Ajouté à votre carnet', noVoice: 'Pas de voix française sur cet appareil.',
+    onParleSub: (w: string) => `Une petite scène autour de « ${w} ».`, english: 'Anglais', handWritten: 'Dialogue écrit à la main ; le modèle détecte seulement l’objet.',
+    notebookKicker: 'Vos mots de la rue', neighbourhood: 'Collection du quartier',
+    emptyT: 'Votre carnet est vide', emptyB: 'Photographiez un objet dans la rue, puis touchez Garder pour conserver le mot, sa phrase et un bout de la photo.', firstWord: 'Trouver mon premier mot',
+    search: 'Chercher un mot…', noMatch: (q: string) => `Aucun mot ne correspond à « ${q} ».`, learned: (d: string) => `Appris le ${d}`, seen: (n: number) => `vu ${n} fois`,
+    cloud: 'Enregistré dans votre compte, visible par vous seul.', local: 'Enregistré sur cet appareil.', copy: 'Copier en CSV', copied: 'Copié',
+    themes: { all: 'Tout', move: 'Se déplacer', works: 'Travaux', street: 'Trottoir' },
+    loading: ['On regarde autour de nous…', 'Un petit instant !', 'On découvre de nouveaux mots…'],
+    loadingEn: ['', '', ''],
+    review: 'Réviser',
+    momentsTitle: 'Trois endroits pour apprendre',
+    street: 'Dans la rue', streetDo: 'Photographiez ce que vous voyez', streetTime: '10 s',
+    cafe: 'Au café', cafeDo: 'Relisez vos mots et dialogues', cafeTime: '10 min',
+    metro: 'Dans le métro', metroDo: 'Révision éclair entre deux stations', metroTime: '2 min',
+    lineTitle: 'Votre ligne', lineSub: (n: number, total: number) => `${n} stations sur ${total}`,
+    nextStation: 'Prochaine station', terminus: 'Terminus',
+    reviewTitle: 'Révision éclair', reviewSub: 'Entre deux stations. Regardez l’image, dites le mot à voix haute, puis retournez la carte.',
+    whatIsIt: "C'est quoi en français ?", flip: 'Voir le mot', again: 'Encore', know: 'Je sais',
+    preview: 'Pas encore trouvé, aperçu', listenFirst: 'Prononcer le mot au retournement',
+    doneTitle: 'Terminus !', doneBody: (k: number, a: number) => `${k} mots sus, ${a} à revoir. Ceux-là passeront en premier la prochaine fois.`,
+    restart: 'Refaire un tour', fromNotebook: (n: number) => `${n} de votre carnet`, fewSaved: 'Gardez des mots de vos photos pour créer votre paquet. En attendant, voici toute la ligne.',
+    startReview: 'Commencer',
+    recentTitle: 'De vos balades', recentSub: 'Les mots que vous avez photographiés récemment', recentNone: 'Photographiez quelque chose en chemin. Les mots gardés apparaissent ici, prêts à réviser dans le métro.',
+    modelKnows: 'Pour l’instant, le modèle reconnaît ces 11 objets de la rue :',
+    reviewEmptyT: 'Rien à réviser pour l’instant', reviewEmptyB: 'Prenez une photo dans la rue et gardez un mot ou deux. Ils vous attendront ici pour le prochain trajet.',
+    savedCount: (n: number) => `${n} mot${n > 1 ? 's' : ''} gardé${n > 1 ? 's' : ''}`,
+    language: 'Langue',
+  },
+}
+export type Dict = typeof dict.en
+
+const Ctx = createContext<{ lang: Lang; t: Dict; setLang: (l: Lang) => void }>({ lang: 'en', t: dict.en, setLang: () => {} })
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [lang, setL] = useState<Lang>(() => {
+    try { const v = localStorage.getItem(KEY); if (v === 'en' || v === 'fr') return v } catch { /* */ }
+    return navigator.language?.startsWith('fr') ? 'fr' : 'en'
+  })
+  const setLang = (l: Lang) => { setL(l); try { localStorage.setItem(KEY, l) } catch { /* */ }; document.documentElement.lang = l }
+  return <Ctx.Provider value={{ lang, t: dict[lang] as Dict, setLang }}>{children}</Ctx.Provider>
+}
+export const useI18n = () => useContext(Ctx)
